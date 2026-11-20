@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""A stand-in for the GitHub CLI, for tests. Pull requests and issues live in a JSON file.
+
+  FAKE_GH_STATE   JSON file: {"login": ..., "prs": [...], "issues": [...], "next": N}
+  FAKE_GH_ORIGIN  path of a bare git repository that plays the volunteer's fork
+"""
+
+import json
+import os
+import subprocess
+import sys
+
+args = sys.argv[1:]
+state_path = os.environ["FAKE_GH_STATE"]
+with open(state_path, encoding="utf-8") as f:
+    st = json.load(f)
+
+
+def save():
+    with open(state_path, "w", encoding="utf-8") as f:
+        json.dump(st, f, indent=1)
+
+
+def opt(name, default=None):
+    return args[args.index(name) + 1] if name in args else default
+
+
+login = st.get("login", "volunteer")
+
+if args[:2] == ["auth", "status"]:
+    sys.exit(0 if st.get("logged_in", True) else 1)
+if args[:2] == ["api", "user"]:
+    print(login)
+    sys.exit(0)
+if args[:1] == ["api"] and args[1].startswith("repos/"):
+    if st.get("fork_exists", True):
+        print("lumenary-academy/lumenary-scientia")
+        sys.exit(0)
+    print("Not Found", file=sys.stderr)
+    sys.exit(1)
+if args[:2] == ["repo", "fork"]:
+    st["fork_exists"] = True
+    save()
+    sys.exit(0)
+if args[:2] == ["repo", "clone"]:
+    dest = args[3]
+    r = subprocess.run(["git", "clone", "--quiet", os.environ["FAKE_GH_ORIGIN"], dest])
+    sys.exit(r.returncode)
+if args[:2] == ["pr", "list"]:
+    print(json.dumps([p for p in st["prs"] if p["state"] == "OPEN"]))
+    sys.exit(0)
+if args[:2] == ["pr", "create"]:
+    n = st.get("next", 100)
+    st["next"] = n + 1
+    head = opt("--head")
+    st["prs"].append(
+        {
+            "number": n,
+            "url": f"https://github.com/lumenary-academy/lumenary-scientia/pull/{n}",
+            "title": opt("--title"),
+            "body": sys.stdin.read(),
+            "headRefName": head.split(":", 1)[1],
+            "isDraft": "--draft" in args,
+            "author": {"login": login},
+            "state": "OPEN",
+        }
+    )
+    save()
+    print(f"https://github.com/lumenary-academy/lumenary-scientia/pull/{n}")
+    sys.exit(0)
+
+
+def find_pr():
+    n = int(args[2])
+    for p in st["prs"]:
+        if p["number"] == n:
+            return p
+    print("no such pull request", file=sys.stderr)
+    sys.exit(1)
+
+
+if args[:2] == ["pr", "edit"]:
+    p = find_pr()
+    p["title"] = opt("--title", p["title"])
+    p["body"] = sys.stdin.read()
+    save()
+    sys.exit(0)
+if args[:2] == ["pr", "ready"]:
+    find_pr()["isDraft"] = False
+    save()
+    sys.exit(0)
+if args[:2] == ["pr", "comment"]:
+    p = find_pr()
+    p.setdefault("comments", []).append(sys.stdin.read())
+    save()
+    sys.exit(0)
+if args[:2] == ["pr", "close"]:
+    find_pr()["state"] = "CLOSED"
+    save()
+    sys.exit(0)
+if args[:2] == ["pr", "view"]:
+    print(find_pr()["state"])
+    sys.exit(0)
+if args[:2] == ["issue", "list"]:
+    print(json.dumps(st.get("issues", [])))
+    sys.exit(0)
+print("fake gh: unsupported", args, file=sys.stderr)
+sys.exit(2)

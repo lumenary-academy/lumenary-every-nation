@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lumenary-every-nation"
+version = "0.1.0"
+description = "Donate your own Claude subscription's capacity to translate Lumenary Academy, through Claude Code on your own computer."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = []
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Environment :: Console",
+  "Intended Audience :: Education",
+  "Topic :: Education",
+  "Topic :: Text Processing :: Linguistic",
+]
+
+[project.urls]
+Homepage = "https://github.com/lumenary-academy/lumenary-every-nation"
+"Lumenary Academy" = "https://lumenary.academy"
+
+[project.scripts]
+every-nation = "every_nation.cli:main"
+
+[tool.setuptools]
+packages = ["every_nation"]

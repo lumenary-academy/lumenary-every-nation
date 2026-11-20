@@ -1,0 +1,10 @@
+{
+  "nav": {
+    "home": "Home",
+    "lessons": "{n} lessons"
+  },
+  "lesson": {
+    "hint": "Hint {n} of {total}",
+    "fallback": "This page isn’t translated into {language} yet, so it is shown in {fallback}."
+  }
+}

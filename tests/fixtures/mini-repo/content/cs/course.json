@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "cs",
+  "division": "scientia",
+  "title": "Lumenary CS",
+  "subtitle": "Computer science from a first program onwards.",
+  "description": ["Learn to program in Python, then study how computers work.", "Every lesson has exercises; see [the guide](https://lumenary.academy/en/cs/)."],
+  "locale": "en",
+  "ui": { "levels": "Levels", "lesson": "Lesson", "lessons": "lessons", "minutes": "min", "objectives": "You will learn to", "prerequisites": "Builds on", "none": "Nothing: start here.", "references": "Further reading", "previous": "Previous", "next": "Next", "contents": "In this lesson", "aiDrafted": "AI-drafted", "awaitingReview": "Awaiting review", "backTo": "Back to" },
+  "levels": [{ "id": "start", "title": "First programs", "short": "Start", "summary": "Variables, loops and functions.", "lessons": ["hello"] }],
+  "references": []
+}

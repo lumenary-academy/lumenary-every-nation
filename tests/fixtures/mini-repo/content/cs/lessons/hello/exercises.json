@@ -1,0 +1,18 @@
+{
+  "lesson": "hello",
+  "exercises": [
+    {
+      "id": "hello-print",
+      "type": "choice",
+      "difficulty": "warm-up",
+      "mode": "C",
+      "prompt": "Which line prints a message?",
+      "options": [
+        { "id": "a", "label": "`print(\"hi\")`", "correct": true, "feedback": "Yes: `print` writes its argument." },
+        { "id": "b", "label": "`\"hi\"`", "correct": false, "feedback": "Not yet: a bare string at the top level is not shown." }
+      ],
+      "hints": ["Which function writes text?"],
+      "solution": "`print(\"hi\")` prints hi."
+    }
+  ]
+}

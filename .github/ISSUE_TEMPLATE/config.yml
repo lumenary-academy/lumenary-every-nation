@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A mistake in the English original
+    url: https://github.com/lumenary-academy/lumenary-scientia/issues
+    about: English is the canonical source of every translation; problems in it are fixed in the main repository.
+  - name: Lumenary Academy
+    url: https://lumenary.academy
+    about: The site itself.

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "language": "es",
+  "status": "machine-draft",
+  "terms": {
+    "set": { "term": "conjunto", "alternatives": [] },
+    "empty-set": { "term": "conjunto vacío", "alternatives": [] },
+    "member": { "term": "miembro", "alternatives": ["elemento"] }
+  }
+}

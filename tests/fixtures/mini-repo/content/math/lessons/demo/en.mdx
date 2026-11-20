@@ -1,0 +1,62 @@
+---
+slug: demo
+topic: math.found.demo
+title: Sets and their members
+subtitle: "What it means to belong: the empty set, and why order does not matter."
+level: k2
+ages: Ages 5–8
+minutes: 20
+order: 1
+objectives:
+  - Say whether something is a member of a set
+  - Recognise the empty set $\varnothing$
+narrators: [chloe, gideon]
+lean:
+  - Lumenary.Demo.nothing_in_empty
+compute: []
+trails: []
+labels: [ai-drafted]
+---
+
+<Section id="motivation" kind="motivation" title="A box of fruit">
+
+Amara has a box with a banana and a lemon. The **set** of things in the box is $\{\text{banana}, \text{lemon}\}$, and it has $2$ members.
+
+<Narrator who="chloe">
+
+Why does the order not matter? Because a set only cares about *which* things are in it.
+
+</Narrator>
+
+</Section>
+
+<Section id="ideas" kind="definitions" title="Big ideas">
+
+<Definition term="empty set">
+
+The **empty set** has no members at all. We write it $\varnothing$, and for every $x$ we have $x \notin \varnothing$.
+
+</Definition>
+
+Read more on [Wikipedia](https://en.wikipedia.org/wiki/Empty_set). In Python, `set()` is the empty set:
+
+```python
+empty = set()
+print(len(empty))  # prints 0
+```
+
+<Lean decl="Lumenary.Demo.nothing_in_empty" />
+
+$$
+|A \cup B| = |A| + |B| - |A \cap B|
+$$
+
+</Section>
+
+<Section id="exercises" kind="exercises" title="Your turn">
+
+Take your time, and use a hint whenever you like.
+
+<Exercises />
+
+</Section>

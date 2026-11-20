@@ -1,0 +1,70 @@
+name: Suggest a correction to a translation
+description: Report a problem in a translated page of Lumenary Academy. A language expert will check it against the English original.
+title: "[correction] "
+labels: ["correction"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping. Translations on Lumenary Academy start as AI drafts and are checked by people who know the language; reports like yours are how mistakes get found.
+
+        - Everything you write here is **public**. Please do not include personal information.
+        - If the **English original** is wrong, please report it in [lumenary-academy/lumenary-scientia](https://github.com/lumenary-academy/lumenary-scientia/issues) instead: every translation is made from it.
+        - A language expert for this language will read your report and accept or decline it. Accepted corrections are made by volunteers or by the expert, and the fix links back here.
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      description: The language tag of the page, for example `es`, `ar`, `hi`, `zh-Hans` or `sw`. It is filled in for you when you use the "Suggest a correction" link on the site.
+      placeholder: es
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The address of the page with the problem.
+      placeholder: https://scientia.lumenary.academy/es/math/lessons/collections/
+    validations:
+      required: true
+  - type: textarea
+    id: passage
+    attributes:
+      label: Passage
+      description: Copy the words that are wrong, exactly as they appear on the page, so that the passage can be found.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong
+      description: For example, the meaning differs from the English, a mathematical term is wrong, a word is not used in your region, or something is left untranslated.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested correction
+      description: How it should read, if you know.
+    validations:
+      required: false
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of problem
+      options:
+        - The meaning is different from the English
+        - Mathematics, notation or numbers
+        - A term (wrong word, or not the word used in schools)
+        - Grammar, spelling or style
+        - Missing or untranslated text
+        - Something else
+    validations:
+      required: false
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Public report
+      options:
+        - label: I understand that this report and my GitHub username are public.
+          required: true

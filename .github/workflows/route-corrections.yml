@@ -1,0 +1,69 @@
+# Routes correction reports to language experts.
+#
+# Safety: issue and comment text is untrusted. It is never interpolated into a shell command or
+# into a script; the steps below only pass `context` to .github/scripts/corrections.js, which
+# reads the text as data and calls the GitHub API. These events run the workflow as it is on the
+# default branch, so the checked-out script and experts.json are the reviewed versions.
+name: Route corrections
+
+on:
+  issues:
+    types: [opened, reopened]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: corrections-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  route:
+    if: github.event_name == 'issues' && contains(github.event.issue.labels.*.name, 'correction')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts
+            experts.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const ws = process.env.GITHUB_WORKSPACE;
+            const routing = require(path.join(ws, '.github/scripts/corrections.js'));
+            const experts = JSON.parse(fs.readFileSync(path.join(ws, 'experts.json'), 'utf8'));
+            await routing.onIssueOpened({ github, context, core, experts });
+
+  command:
+    # A quick filter only; corrections.js checks the command and the commenter again.
+    if: >-
+      github.event_name == 'issue_comment' &&
+      !github.event.issue.pull_request &&
+      contains(github.event.issue.labels.*.name, 'correction') &&
+      (contains(github.event.comment.body, '/accept') || contains(github.event.comment.body, '/reject'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts
+            experts.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const ws = process.env.GITHUB_WORKSPACE;
+            const routing = require(path.join(ws, '.github/scripts/corrections.js'));
+            const experts = JSON.parse(fs.readFileSync(path.join(ws, 'experts.json'), 'utf8'));
+            await routing.onComment({ github, context, core, experts });

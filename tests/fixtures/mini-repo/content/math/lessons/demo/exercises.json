@@ -1,0 +1,41 @@
+{
+  "lesson": "demo",
+  "exercises": [
+    {
+      "id": "demo-member",
+      "type": "choice",
+      "difficulty": "warm-up",
+      "mode": "H",
+      "prompt": "Which one is a **member** of $\\{\\text{banana}, \\text{lemon}\\}$?",
+      "options": [
+        { "id": "a", "label": "the banana", "correct": true, "feedback": "Yes, the banana is in the set." },
+        { "id": "b", "label": "the apple", "correct": false, "feedback": "Look again: is there an apple?" }
+      ],
+      "hints": ["Read the list of members one at a time."],
+      "solution": "Only the banana is listed, so it is the member."
+    },
+    {
+      "id": "demo-count",
+      "type": "integer",
+      "difficulty": "core",
+      "mode": "H",
+      "prompt": "How many members does $\\varnothing$ have?",
+      "answer": 0,
+      "feedback": [{ "match": "1", "message": "The set is one thing, but how many things are inside it?" }],
+      "hints": ["Is there anything inside?", "When there is nothing to count, the number is zero."],
+      "solution": "There is nothing inside, so the empty set has **0** members."
+    },
+    {
+      "id": "demo-code",
+      "type": "python",
+      "difficulty": "stretch",
+      "mode": "C",
+      "prompt": "Write a function `size(s)` that returns how many members the set `s` has.",
+      "starter": "def size(s):\n    pass\n",
+      "tests": "assert size(set()) == 0\nassert size({1, 2}) == 2\n",
+      "reference": "def size(s):\n    return len(s)\n",
+      "hints": ["Python has a built-in function for this."],
+      "solution": "Use `len`: `return len(s)`."
+    }
+  ]
+}

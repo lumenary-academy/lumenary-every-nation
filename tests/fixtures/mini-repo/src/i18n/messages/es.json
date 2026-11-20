@@ -1,0 +1,8 @@
+{
+  "nav": {
+    "home": "Inicio"
+  },
+  "lesson": {
+    "hint": "Pista {n} de {total}"
+  }
+}

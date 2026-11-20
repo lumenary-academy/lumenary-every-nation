@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "methodology": "Test fixture.",
+  "languages": [
+    { "tag": "en", "name": "English", "nativeName": "English", "script": "Latn", "direction": "ltr", "family": "Indo-European", "regions": ["GB"], "inclusion": ["demo"], "ui": "available", "translationStatus": "canonical", "reviewStatus": "unreviewed", "glossary": "content/registry/glossaries/en.json", "lastReviewed": null },
+    { "tag": "es", "name": "Spanish", "nativeName": "español", "script": "Latn", "direction": "ltr", "family": "Indo-European", "regions": ["ES"], "inclusion": ["demo"], "ui": "machine-draft", "translationStatus": "machine-draft", "reviewStatus": "unreviewed", "glossary": "content/registry/glossaries/es.json", "lastReviewed": null }
+  ]
+}

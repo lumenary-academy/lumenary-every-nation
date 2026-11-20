@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "language": "en",
+  "status": "machine-draft",
+  "terms": {
+    "set": { "term": "set", "alternatives": [] },
+    "empty-set": { "term": "empty set", "alternatives": [] },
+    "member": { "term": "member", "alternatives": ["element"] },
+    "function": { "term": "function", "alternatives": [] }
+  }
+}

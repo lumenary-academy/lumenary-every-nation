@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""A stand-in for the `claude` CLI, for tests. It never contacts anything.
+
+Behaviour is chosen with environment variables:
+  FAKE_CLAUDE_AUTH   JSON printed by `claude auth status` (default: a claude.ai login)
+  FAKE_CLAUDE_MODE   "copy" (default): return the source unchanged as the "translation";
+                     "break": drop the first maths span in every translation and fix;
+                     "limit": answer every -p call with a usage-limit message;
+                     "limit-after-N": succeed N times, then hit the limit.
+  FAKE_CLAUDE_LOG    file to which each call's argv and stage is appended (JSON lines)
+"""
+
+import json
+import os
+import re
+import sys
+
+args = sys.argv[1:]
+
+for name in os.environ:
+    if name.startswith("ANTHROPIC_") or name in ("CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY"):
+        print(f"fake claude: credential variable {name} leaked into the environment", file=sys.stderr)
+        sys.exit(97)
+
+if args[:2] == ["auth", "status"]:
+    raw = os.environ.get("FAKE_CLAUDE_AUTH", json.dumps({"loggedIn": True, "authMethod": "claude.ai", "subscriptionType": "pro"}))
+    print(raw)
+    sys.exit(0 if json.loads(raw).get("loggedIn") else 1)
+if args == ["--help"]:
+    print("Usage: claude [options]\n  --json-schema <schema>  JSON Schema for structured output")
+    sys.exit(0)
+if args == ["--version"]:
+    print("9.9.9 (Claude Code, fake)")
+    sys.exit(0)
+if "-p" not in args:
+    print("fake claude: unexpected arguments", args, file=sys.stderr)
+    sys.exit(2)
+if "--bare" in args:
+    print("fake claude: --bare must never be used", file=sys.stderr)
+    sys.exit(98)
+if args[-2:] != ["--tools", ""]:
+    print("fake claude: tools were not disabled", file=sys.stderr)
+    sys.exit(99)
+
+system = args[args.index("--system-prompt") + 1]
+schema = json.loads(args[args.index("--json-schema") + 1]) if "--json-schema" in args else None
+stdin = sys.stdin.read()
+
+if system.startswith("You are an independent reviewer"):
+    stage = "review"
+elif "A reader reported a problem" in system:
+    stage = "revise"
+elif "list of problems found by" in system:
+    stage = "fix"
+else:
+    stage = "translate"
+
+log = os.environ.get("FAKE_CLAUDE_LOG")
+count = 0
+if log:
+    if os.path.exists(log):
+        with open(log, encoding="utf-8") as f:
+            count = sum(1 for _ in f)
+    with open(log, "a", encoding="utf-8") as f:
+        f.write(json.dumps({"stage": stage, "argv": [a for a in args if a != system]}) + "\n")
+
+mode = os.environ.get("FAKE_CLAUDE_MODE", "copy")
+limit_after = None
+m = re.fullmatch(r"limit-after-(\d+)", mode)
+if m:
+    limit_after = int(m.group(1))
+
+
+def emit(obj=None, text=None, is_error=False):
+    out = {
+        "type": "result",
+        "subtype": "success",
+        "is_error": is_error,
+        "result": text if text is not None else json.dumps(obj, ensure_ascii=False),
+        "session_id": "00000000-0000-0000-0000-000000000000",
+        "total_cost_usd": 0.0,
+        "modelUsage": {"claude-fake-1": {"outputTokens": 10}},
+    }
+    if obj is not None and schema is not None:
+        out["structured_output"] = obj
+    print(json.dumps(out, ensure_ascii=False))
+    sys.exit(0)
+
+
+if mode == "limit" or (limit_after is not None and count >= limit_after):
+    emit(text="You've hit your session limit · resets 3:45pm", is_error=True)
+
+
+def between(tag):
+    m = re.search(rf"<{tag}>\n(.*)\n</{tag}>", stdin, re.S)
+    return m.group(1) if m else ""
+
+
+def payload(text):
+    """The source as the model would see it: a string for MDX, an object for JSON jobs."""
+    try:
+        return json.loads(text)
+    except ValueError:
+        return text
+
+
+def break_maths(x):
+    if isinstance(x, str):
+        return re.sub(r"\$[^$\n]+\$", "", x, count=1)
+    return x
+
+
+if stage == "review":
+    emit({"problems": []})
+if stage == "revise":
+    report = json.loads(between("correction_report"))
+    current = between("current_translation")
+    passage = report.get("passage", "").strip()
+    if passage and passage in current:
+        emit({"decision": "edit", "edits": [{"file": "lesson", "find": passage, "replace": report.get("suggestion", "").strip()}], "explanation": "Applied the suggested wording."})
+    emit({"decision": "no-change", "edits": [], "explanation": "The passage was not found."})
+
+source = payload(between("source"))
+if stage == "fix":
+    source = payload(between("source"))
+translation = source
+if isinstance(translation, dict) and all(isinstance(v, dict) and "english" in v for v in translation.values()):
+    # glossary terms
+    translation = {k: {"term": v["english"] + " (es)", "alternatives": []} for k, v in translation.items()}
+if mode == "break":
+    translation = break_maths(translation)
+emit({"translation": translation, "missing_terms": [], "notes": ""})

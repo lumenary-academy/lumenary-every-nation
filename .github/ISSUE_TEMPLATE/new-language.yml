@@ -1,0 +1,37 @@
+name: Ask for a new language
+description: Suggest a language that Lumenary Academy should be translated into.
+title: "[language] "
+labels: ["new-language"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Translation jobs exist for the languages that the main repository lists in its job generator. Adding a language needs a glossary of terms and, before long, people who can review it. Telling us who could review is the most useful part of this form.
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      description: Its name in English and in the language itself, and its tag if you know it (for example `yo` for Yoruba, `pt-BR` for Brazilian Portuguese).
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where it is used
+      description: Countries or regions, and whether mathematics is taught in it at school, and up to which level.
+    validations:
+      required: true
+  - type: textarea
+    id: writing
+    attributes:
+      label: Writing and notation
+      description: The script, the direction of writing, the digits used, and anything special about how mathematics is written.
+    validations:
+      required: false
+  - type: textarea
+    id: reviewers
+    attributes:
+      label: Who could review
+      description: Could you, or people you know, review translations in this language? (Nobody is listed without applying themselves.)
+    validations:
+      required: false

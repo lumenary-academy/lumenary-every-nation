@@ -1,0 +1,59 @@
+name: Apply to be a language expert
+description: Review translations of Lumenary Academy in a language you know well, and decide on correction reports.
+title: "[expert] "
+labels: ["expert-application"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Language experts are volunteers who know a language well. They review the AI-drafted translations in pull requests to [lumenary-academy/lumenary-scientia](https://github.com/lumenary-academy/lumenary-scientia), raise a translation's status only when they have actually checked it, and accept or decline correction reports. See [docs/experts.md](https://github.com/lumenary-academy/lumenary-every-nation/blob/main/docs/experts.md).
+
+        The project does not verify credentials and will never claim that it has. Everything in this form is public.
+  - type: textarea
+    id: languages
+    attributes:
+      label: Languages and regions
+      description: One per line. The language (a tag such as `es`, `pt-BR` or `zh-Hans` if you know it) and the countries or regions whose usage you know, for example `es — Mexico, Spain`.
+    validations:
+      required: true
+  - type: checkboxes
+    id: competence
+    attributes:
+      label: What you can review
+      options:
+        - label: "Language review: fluency, readability, and the terminology used in schools"
+        - label: "Subject review: whether the mathematics, computing, engineering or science is still exactly right in this language"
+  - type: checkboxes
+    id: subjects
+    attributes:
+      label: Subject areas (for subject review)
+      options:
+        - label: Mathematics
+        - label: Computing
+        - label: Engineering
+        - label: Sciences
+  - type: textarea
+    id: experience
+    attributes:
+      label: Experience
+      description: For example, teaching in this language, a degree in the subject, translation or editing work. Say as much or as little as you like.
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Name to show (optional)
+      description: A name to list next to your GitHub username. Leave it empty to be listed by username only.
+    validations:
+      required: false
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Consent
+      options:
+        - label: I agree to be listed publicly in experts.json with my GitHub username and the information above.
+          required: true
+        - label: I agree to be mentioned (@username) on correction reports and translation pull requests in these languages. I can ask to be removed at any time.
+          required: true
+        - label: I will follow the code of conduct, and I will only mark as reviewed what I have actually checked.
+          required: true
