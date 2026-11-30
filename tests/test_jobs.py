@@ -74,6 +74,26 @@ class BoardTests(unittest.TestCase):
         self.assertEqual([j.kind for j in got], ["math-lesson", "course"])
         self.assertEqual(jobs.filter_jobs(b.jobs, langs=["ar"]), [])
 
+    def test_languages_with_more_speakers_come_first_within_a_priority(self):
+        d = board_dict()
+        ui = next(j for j in d["jobs"] if j["kind"] == "ui")
+        others = []
+        for locale, rank in (("sw", 11), ("zh-Hans", 2), ("ar", 5)):
+            j = copy.deepcopy(ui)
+            j["id"], j["locale"], j["languageRank"] = f"ui/{locale}", locale, rank
+            j["target"] = {"messages": f"src/i18n/messages/{locale}.json"}
+            others.append(j)
+        d["jobs"] = others + [ui]
+        b = jobs.parse_board(json.dumps(d))
+        self.assertEqual([j.locale for j in jobs.filter_jobs(b.jobs, kinds=["ui"])], ["zh-Hans", "ar", "sw", "es"])
+        self.assertEqual(next(j for j in b.jobs if j.locale == "es").language_rank, 9999)
+
+    def test_language_rank_must_be_an_integer(self):
+        d = board_dict()
+        d["jobs"][0]["languageRank"] = "2"
+        b = jobs.parse_board(json.dumps(d))
+        self.assertNotIn(d["jobs"][0]["id"], [j.id for j in b.jobs])
+
     def test_branch_names_are_safe(self):
         self.assertEqual(jobs.branch_name("zh-Hans", "course-lesson", "cs/languages/rust/ownership"), "every-nation/zh-Hans/course-lesson/cs-languages-rust-ownership")
 
