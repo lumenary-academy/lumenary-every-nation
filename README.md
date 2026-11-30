@@ -53,7 +53,7 @@ A dry run still uses your subscription, but nothing leaves your computer.
 
 ### What a run does
 
-1. **Reads the job list.** The list is `jobs.json` on the main repository's `translation-jobs` branch, regenerated whenever English content changes. Interface strings and glossaries come first, then course pages, then the first levels of every subject.
+1. **Reads the job list.** The list is `jobs.json` on the main repository's `translation-jobs` branch, regenerated whenever English content changes. Interface strings and glossaries come first, then course pages, then the first levels of every subject. Within each of those, languages with more speakers come first. The order comes from Unicode CLDR, through the main repository's `content/registry/language-priority.json`. That file also sets the order in which new languages are added: French, Urdu, Bengali, Portuguese and Russian are next.
 2. **Claims the job.** It opens a draft pull request from your fork, so two volunteers don't translate the same job. If a run is interrupted, its draft keeps the claim until you resume.
 3. **Translates and checks.** It asks Claude for the translation as plain text, with no tools, no file access and no saved session. The validator checks the result against the English. An independent review pass follows, then any fixes, then the validator again.
 4. **Submits or releases the job.** If everything passes, it commits the files and marks the pull request ready. If it can't produce a valid translation, it closes the draft and frees the job.

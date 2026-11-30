@@ -51,6 +51,8 @@ class Job:
     reason: str
     priority: int
     words: int = 0
+    # the language's rank by speakers (the main repository's content/registry/language-priority.json); 1 = most
+    language_rank: int = 9999
     glossary: str | None = None
     keys: list[str] = field(default_factory=list)
     terms: list[str] = field(default_factory=list)
@@ -133,6 +135,9 @@ def parse_job(d: dict) -> Job:
     priority = d.get("priority", 1000)
     if not isinstance(priority, int):
         raise JobsError("priority must be an integer")
+    language_rank = d.get("languageRank", 9999)
+    if not isinstance(language_rank, int) or isinstance(language_rank, bool):
+        raise JobsError("languageRank must be an integer")
     keys = d.get("keys") or []
     terms = d.get("terms") or []
     if not isinstance(keys, list) or not all(isinstance(k, str) for k in keys):
@@ -163,6 +168,7 @@ def parse_job(d: dict) -> Job:
         reason=d["reason"],
         priority=priority,
         words=int(d.get("words") or 0),
+        language_rank=language_rank,
         glossary=glossary,
         keys=keys,
         terms=terms,
@@ -233,9 +239,14 @@ def load_board(path_or_url: str | None) -> Board:
     return fetch_board(path_or_url or JOBS_URL)
 
 
+def order(j: Job) -> tuple[int, int, str]:
+    """Highest priority first; within a priority, the language with the most speakers first."""
+    return (j.priority, j.language_rank, j.id)
+
+
 def filter_jobs(jobs: Iterable[Job], langs: list[str] | None = None, kinds: list[str] | None = None) -> list[Job]:
     out = [j for j in jobs if (not langs or j.locale in langs) and (not kinds or j.kind in kinds)]
-    return sorted(out, key=lambda j: (j.priority, j.id))
+    return sorted(out, key=order)
 
 
 # ---------------------------------------------------------------------------
@@ -289,7 +300,7 @@ def select_jobs(
 ) -> list[Job]:
     """Jobs nobody else has claimed, highest priority first; our own open claims count as ours."""
     out = []
-    for j in sorted(jobs, key=lambda j: (j.priority, j.id)):
+    for j in sorted(jobs, key=order):
         if j.id in skip_ids:
             continue
         cs = claims.get(j.id, [])
