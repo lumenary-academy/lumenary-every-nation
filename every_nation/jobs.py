@@ -51,7 +51,8 @@ class Job:
     reason: str
     priority: int
     words: int = 0
-    # the language's rank by speakers (the main repository's content/registry/language-priority.json); 1 = most
+    # the language's rank (the main repository's content/registry/language-priority.json: continents, then
+    # countries where it is official, then speakers); 1 = first
     language_rank: int = 9999
     glossary: str | None = None
     keys: list[str] = field(default_factory=list)
@@ -240,7 +241,7 @@ def load_board(path_or_url: str | None) -> Board:
 
 
 def order(j: Job) -> tuple[int, int, str]:
-    """Highest priority first; within a priority, the language with the most speakers first."""
+    """Highest priority first; within a priority, the highest-ranked language first."""
     return (j.priority, j.language_rank, j.id)
 
 
