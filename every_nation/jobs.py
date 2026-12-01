@@ -51,8 +51,8 @@ class Job:
     reason: str
     priority: int
     words: int = 0
-    # the language's rank (the main repository's content/registry/language-priority.json: continents, then
-    # countries where it is official, then speakers); 1 = first
+    # the language's rank (the main repository's content/registry/language-priority.json: speakers, most
+    # first, then continents and countries where it is official as tie-breakers); 1 = first
     language_rank: int = 9999
     glossary: str | None = None
     keys: list[str] = field(default_factory=list)
